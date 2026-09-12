@@ -163,14 +163,24 @@ for name in ('Stronghold Crusader.exe', 'Stronghold_Crusader_Extreme.exe'):
     assert len([x for x in f.calls if x[0] == 7]) == 4
     print(name + ': config, discovery, ABI argument routing and lifecycle callback checks passed (native calls stubbed)')
 
-    launch_signature = 'E8 ? ? ? ? 83 C4 04 5E 5D 5B C7 05 ? ? ? ? 01 00 00 00 5F C3'
+    # Recorder owns the ten-byte post-launch observer, not the initializer.
+    # Its installed detour must not make this independent capability disappear.
+    recorder = Fixture(name)
+    launch_caller = recorder.scan('E8 ? ? ? ? 83 C4 04 5E 5D 5B C7 05 ? ? ? ? 01 00 00 00 5F C3')
+    observer = launch_caller + 11 - recorder.base
+    recorder.memory[observer:observer+10] = bytes.fromhex('E9 00 00 00 00 90 90 90 90 90')
+    recorder.set({'startTroops': {'normal': {'Tunneler': 3}}})
+    assert len(recorder.hooks) == 1
+
+    launch_signature = 'E8 ? ? ? ? 83 C4 04 53 6A 0E B9 ? ? ? ? E8 ? ? ? ? 5F 5E B9 ? ? ? ? 5B E9 ? ? ? ?'
     for failure in ('missing', 'ambiguous', 'occupied'):
         broken = Fixture(name)
         site = broken.scan(launch_signature)
         if failure == 'missing':
             broken.memory[site-broken.base] = 0x90
         elif failure == 'ambiguous':
-            broken.memory[-256:-256+23] = broken.memory[site-broken.base:site-broken.base+23]
+            size = len(launch_signature.split())
+            broken.memory[-256:-256+size] = broken.memory[site-broken.base:site-broken.base+size]
         else:
             target = site+5+broken.read(site+1)
             broken.memory[target-broken.base] = 0xE9

@@ -27,8 +27,10 @@ end
 local function install(getCounts)
   if installed then return end
 
+  -- The restart caller identifies the same initializer without overlapping
+  -- Recorder's post-launch observer in the new-skirmish menu caller.
   local _, initialize = callTarget(
-    "83 C4 04 5E 5D 5B C7 05 ? ? ? ? 01 00 00 00 5F C3", "initialize")
+    "83 C4 04 53 6A 0E B9 ? ? ? ? E8 ? ? ? ? 5F 5E B9 ? ? ? ? 5B E9 ? ? ? ?", "initialize")
   expectBytes(initialize, {0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF8})
 
   local spawnSite, spawnAddress = callTarget(

@@ -17,7 +17,11 @@ Discovery uses AI Swapper's existing `util.getAddress`, unbounded cached
 offset zero because the installed extractor does not support a preceding
 capture offset correctly; upstream already fixes that issue. Native call
 contexts, target instructions, singleton operands and capacity are checked
-before installing the initializer hook. Reference addresses are test evidence,
+before installing the initializer hook. Discovery uses the restart caller of
+that initializer: the new-skirmish caller contains Recorder's post-launch
+observer and cannot be used as an unmodified signature when Recorder is active.
+A regression reproduces the old discovery failure with that observer patched
+and verifies the independent restart context. Reference addresses are test evidence,
 not runtime bindings.
 
 ## Startup cost and resolver ownership
@@ -58,9 +62,14 @@ The resulting configuration was consumed by both official Firefly EFIGS
 executables: loading the earlier count3 save retained three per Wolf, and
 restart produced seven per Wolf with reciprocal seven-member native groups.
 Ordinary archer and engineer counts remained three per Wolf.
+The Polish executable pair also passes native load/count7 restart and reciprocal
+membership checks. A Polish SHC mixed-personality match (two Wolves and Saladin)
+gives Crusader1/1/3 and Deathmatch0/0/3, with ordinary starting troops preserved.
+Normal minor-computer advantage gives8/8/3, matching125-percent floor scaling.
 Both official Firefly EFIGS and Polish patch pairs have identical code sections
 to the corresponding local fixtures and pass the Lua/PE tests, whose native
-calls are stubbed. Polish native runs remain outstanding.
+calls are stubbed. These gameplay records used build4; the corrected restart
+discovery still requires an installed artifact run.
 All remaining gameplay, GUI, variant, composition and performance gaps stay open
 until recorded as performed. Multiplayer tests are player-owned.
 
@@ -75,7 +84,7 @@ there is no extension-private executable whitelist or scanner.
 |---|---|---|
 | AI configuration | AI Swapper `init.lua:transformConfigData`, `applyAIOptions`, `setAI` and `scripts/troops.lua:setStartTroops` | Existing component priority, original packed mode writes and reset remain the consumers. Only the selected starting-troop resource carries overrides. |
 | GUI configuration | AI Swapper `AiSetting`, `AiSlot`, `receiveCurrentConfig`, `createResultConfig`; GUI1.0.17 `createGetCurrentConfigFunction` | Resource selections and optional menu layout use the existing host exchange. Import tests exercise actual production model code, required qualifiers and immutable input. |
-| Match initialization | Original new-match initializer through RPS `core.hookCode` | Decoded relative call in the original launch caller; cdecl one argument, six complete displaced prologue bytes; original called once first. Framework `afterInit` is configuration time, not match creation. |
+| Match initialization | Original new-match initializer through RPS `core.hookCode` | Decoded relative call in the restart caller, independently verified to reach the same initializer as new-game/trail callers; cdecl one argument, six complete displaced prologue bytes; original called once first. Framework `afterInit` is configuration time, not match creation. Recorder retains its separate post-launch observer. |
 | Unit acquisition | Original `spawnUnit` through RPS `core.exposeCode` | Decoded call from the native bulk start service, seven bridge arguments (this plus six stack arguments), verified singleton operand and capacity. Native service retains pool, placement and RNG handling. |
 | Initial role registration | Original `addUnitToItsTribe` through RPS `core.exposeCode` | Decoded call and AI singleton from original spawn/group caller, three bridge arguments (this plus two stack arguments); role15 for each newly acquired nonzero ID. No recruitment/group hook. |
 | Player and character mapping | Original start-wave copy consumer | Matched loop instructions supply player1 character root and human-slot table; existing player stride and character enum conversion follow those instructions. |
