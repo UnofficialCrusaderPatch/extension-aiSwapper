@@ -13,3 +13,7 @@ Bir bileşene tıklamak şu durumlar arasında geçiş yapar: etkin (normal kıl
 ### Geri bildirim
 
 Bu modülle ilgili sorun ve öneriler GitHub üzerinden issue olarak bildirilebilir.
+
+### Başlangıç tünelcileri
+
+Yukarıda etkin bir başlangıç birliği kaynağı seçin. Boş alan yapay zekâ paketini kullanır; 0 ek tünelcileri kapatır. Sayı başlangıç avantajına göre ölçeklenir. 0 ile 2499 arasında bir tam sayı girin. Eklentilerin zorunlu ayarları kilitli kalır. Kaydet seçimlerinizi uygular; Sıfırla paket değerlerini geri getirir. Tünelci sayısı belirtilmemiş mevcut paketlere ek birlik verilmez.

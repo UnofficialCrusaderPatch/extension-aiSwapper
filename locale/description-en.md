@@ -16,3 +16,7 @@ Should issues or suggestions arise that are related to this module, feel free to
 ### Menu controls
 
 Click a card to add an AI. Component clicks cycle through enabled (normal sword), inherit (empty box), and deactivated (red sword). Inherit passes control to the next AI; deactivated uses the original game component.
+
+### Starting tunnelers
+
+Select an active Starting troops source above. Empty uses the AI pack; 0 disables extra tunnelers. Counts follow the starting advantage. Enter a whole number from 0 to 2499. Required plugin settings stay locked. Save applies your choices; Reset restores the pack settings. Existing packs without a tunneler count receive no extra units.

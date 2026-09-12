@@ -67,7 +67,7 @@ local function setAiPart(setFunc, resetFunc, shouldModify, dataPresent, aiPositi
 end
 
 
-local function setAI(lordToReplace, aiName, control, pathroot, aiLang)
+local function setAI(lordToReplace, aiName, control, pathroot, aiLang, tunnelerCounts)
   local positionToReplace = getLordIndex(lordToReplace)
   if not util.containsValue(enums.LORD_ID, positionToReplace) then
     log(WARNING, string.format("Unable to set AI '%s'. Invalid lord to replace given.", aiName))
@@ -114,7 +114,7 @@ local function setAI(lordToReplace, aiName, control, pathroot, aiLang)
   loadedCharacterJson = setAiPart(lord.setLord, lord.resetLord, control.lord, meta.switched.lord,
     positionToReplace, pathroot, aiName, loadedCharacterJson)
   loadedCharacterJson = setAiPart(troops.setStartTroops, troops.resetStartTroops, control.startTroops,
-    meta.switched.startTroops, positionToReplace, pathroot, aiName, loadedCharacterJson)
+    meta.switched.startTroops, positionToReplace, pathroot, aiName, loadedCharacterJson, tunnelerCounts)
 
   setAiPart(bink.setAiBinks, bink.resetAiBinks, control.binks, meta.switched.binks,
     positionToReplace, pathroot, aiName, aiLang)
@@ -160,7 +160,7 @@ local function applyAIOptions(indexToReplace)
   local alreadyPlaced = extensions.utils.Set:new()
   for _, aiOption in ipairs(options.ai[indexToReplace]) do
     local aiControl = generateApplyOptionsControl(aiOption.control, alreadyPlaced)
-    setAI(indexToReplace, aiOption.name, aiControl, aiOption.root, aiOption.language)
+    setAI(indexToReplace, aiOption.name, aiControl, aiOption.root, aiOption.language, aiOption.tunnelerCounts)
   end
 end
 
@@ -212,6 +212,7 @@ local function transformConfigData(aiName, settings, collector)
         config.extension = entry
       end
       configMerger[sourceKey].control[setting] = entry.active
+      if setting == "startTroops" then configMerger[sourceKey].tunnelerCounts = entry.tunnelerCounts end
     end
   end
 

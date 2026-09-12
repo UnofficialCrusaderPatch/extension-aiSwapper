@@ -13,3 +13,7 @@ Az összetevőre kattintva a következő állapotok váltakoznak: bekapcsolva (n
 ### Visszajelzés
 
 A modullal kapcsolatos hibák és javaslatok GitHub-issue formájában jelezhetők.
+
+### Kezdő alagútásók
+
+Válassz fent egy aktív kezdőcsapat-forrást. Üresen az MI-csomag értéke érvényes; a 0 kikapcsolja a további alagútásókat. A szám a kezdő előnyt követi. Adj meg egy egész számot 0 és 2499 között. A bővítmények kötelező beállításai zárolva maradnak. A mentés alkalmazza a választásokat; a visszaállítás a csomag értékeit állítja vissza. A meglévő csomagok megadott alagútásószám nélkül nem kapnak további egységeket.

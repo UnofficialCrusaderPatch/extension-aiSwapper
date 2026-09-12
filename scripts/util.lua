@@ -99,11 +99,14 @@ local function getPathForLocale(root, locale, dataPath)
 end
 
 -- TODO: one day refactor address getter to use this utils function (or put it into the core)
-local function getAddress(aob, scriptIdentifier, errorMsg, modifierFunc)
-  local address = core.AOBScan(aob, 0x400000)
+local function getAddress(aob, scriptIdentifier, errorMsg, modifierFunc, unique)
+  local address = core.AOBScan(aob)
   if address == nil then
     log(ERROR, string.format(errorMsg, scriptIdentifier))
     error(string.format("'%s' can not be initialized.", scriptIdentifier))
+  end
+  if unique and (core.scanForAOB(aob) ~= address or core.scanForAOB(aob, address + 1) ~= nil) then
+    error(string.format("'%s': ambiguous native binding.", scriptIdentifier))
   end
   if modifierFunc == nil then
     return address;

@@ -210,7 +210,14 @@ const LOCALIZATION_FALLBACK = {
   "qualifier.single": "This setting",
   "qualifier.group": "Configured changes in this group",
   "qualifier.all": "All slots",
-  "qualifier.slot": "This slot"
+  "qualifier.slot": "This slot",
+  "troops.tunnelers": "Starting tunnelers",
+  "troops.normal": "Normal game",
+  "troops.crusader": "Crusader game",
+  "troops.deathmatch": "Deathmatch",
+  "troops.inherit": "AI pack",
+  "troops.hint": "Select an active Starting troops source above. Empty uses the AI pack; 0 disables extra tunnelers. Counts follow the starting advantage.",
+  "troops.invalid": "Enter a whole number from 0 to 2499."
 };
 const GENERAL_LOCALIZATION = { ...LOCALIZATION_FALLBACK };
 let MENU_LOCALE = "en";
@@ -748,6 +755,7 @@ class AiSetting {
     this.root = receiveStringOrFallback(this.aiMeta.root, DEFAULT_VALUE_MARKER);
     this.language = receiveStringOrFallback(settingObj.language);
     this.control = AiControl.fromControlObject(settingObj.control ?? {});
+    this.tunnelerCounts = { ...(settingObj.tunnelerCounts ?? {}) };
     this.#verifyAiControl();
 
     // updating state based on meta, in case invalid settings are present
@@ -808,6 +816,7 @@ class AiSetting {
       language: this.language,
       root: this.root,
       control: this.control.toControlObject(),
+      ...(Object.keys(this.tunnelerCounts).length ? { tunnelerCounts: { ...this.tunnelerCounts } } : {}),
     };
     return settingObj;
   }
@@ -893,6 +902,7 @@ class AiSlot {
         root: source.root,
         language: source.language,
         control: {},
+        tunnelerCounts: source.tunnelerCounts,
       });
       this.#aiSettings.unshift(override);
     }
@@ -902,6 +912,18 @@ class AiSlot {
   customizeComponent(source, component, value) {
     if (this.isComponentRequired(component)) return;
     this.getOrCreateOverride(source).control[component] = value;
+  }
+
+  customizeTunnelerCount(mode, value) {
+    const source = this.getEffectiveSetting("startTroops");
+    if (!source?.control.startTroops || this.isComponentRequired("startTroops")) return;
+    if (!["normal", "crusader", "deathmatch"].includes(mode) ||
+        (value !== undefined && (!Number.isInteger(value) || value < 0 || value > 2499)))
+      throw new Error(localize("troops.invalid"));
+    const override = this.getOrCreateOverride(source);
+    override.control.startTroops = true;
+    if (value === undefined) delete override.tunnelerCounts[mode];
+    else override.tunnelerCounts[mode] = value;
   }
 
   customizeLanguage(source, language) {
@@ -956,6 +978,8 @@ class AiSlot {
           root: aiSetting.root,
           active: aiSetting.control[controlSetting],
           language: aiSetting.language,
+          ...(controlSetting === "startTroops" && Object.keys(aiSetting.tunnelerCounts ?? {}).length
+            ? { tunnelerCounts: { ...aiSetting.tunnelerCounts } } : {}),
         };
         return;
       }
@@ -1140,6 +1164,21 @@ async function receiveAllAvailableAi() {
   }
 }
 
+// Both plugin baselines and imported user resources use the same AI selections.
+function collectAiResource(resultObj, [aiSettingUrl, extension, source]) {
+  const [ai, aiSetting] = aiSettingUrl.split(".");
+  if (!AI_SLOTS.has(ai) || !AI_CONTROL_SETTINGS.includes(aiSetting) || !source) return resultObj;
+  const value = { ...source, root: createVersionFreeRootPath(source.root) };
+  const aiObj = (resultObj[ai] = resultObj[ai] ?? {});
+  const sourceKey = `${extension}-${value.root}-${value.name}-${value.language}`;
+  const config = (aiObj[sourceKey] = aiObj[sourceKey] ?? {
+    root: value.root, name: value.name, language: value.language, extension, control: {},
+  });
+  config.control[aiSetting] = value.active;
+  if (aiSetting === "startTroops") config.tunnelerCounts = value.tunnelerCounts;
+  return resultObj;
+}
+
 async function receiveCurrentConfig() {
   const { baseline, user, qualifiers, creatorMode, qualifierEditing } = await HOST_FUNCTIONS.getCurrentConfig();
   QUALIFIER_EDITING = !!creatorMode && !!qualifierEditing;
@@ -1179,25 +1218,7 @@ async function receiveCurrentConfig() {
       ),
       { ...value.modifications.value.content },
     ])
-    .reduce((resultObj, [aiSettingUrl, extension, value]) => {
-      const [ai, aiSetting] = aiSettingUrl.split(".");
-      const aiObj = (resultObj[ai] = resultObj[ai] ?? {});
-
-      // clean version if present
-      value.root = createVersionFreeRootPath(value.root);
-
-      const sourceKey = `${extension}-${value.root}-${value.name}-${value.language}`;
-      if (!aiObj[sourceKey]) {
-        const configObj = (aiObj[sourceKey] = {});
-        configObj.root = value.root;
-        configObj.name = value.name;
-        configObj.control = {};
-        configObj.language = value.language;
-        configObj.extension = extension;
-      }
-      aiObj[sourceKey].control[aiSetting] = value.active;
-      return resultObj;
-    }, {});
+    .reduce(collectAiResource, {});
   for (const [ai, configObj] of Object.entries(baselineConfigObject)) {
     Object.values(configObj)
       .filter((config) => FOUND_AI_META.has(config.root))
@@ -1208,16 +1229,23 @@ async function receiveCurrentConfig() {
       .forEach((aiSetting) => AI_SLOTS.get(ai)?.pushBaselineSetting(aiSetting));
   }
 
+  // Imported resource selections need not include the menu's saved row layout.
+  // Preserve that layout when present; reconstruct only missing slots from the
+  // host's actual user configuration, through the same adapter as the baseline.
+  const imported = Object.entries(user)
+    .filter(([key, value]) => key.startsWith("ai.") && value)
+    .map(([key, value]) => [key.slice(3), undefined, value])
+    .reduce(collectAiResource, {});
+  const userMenu = Object.fromEntries(Object.entries(imported)
+    .map(([ai, settings]) => [ai, Object.values(settings)]));
+  Object.assign(userMenu, menu ?? {});
+
   // filter to handle keys set to undefined
-  for (const [ai, configArray] of Object.entries(menu ?? {}).filter(
+  for (const [ai, configArray] of Object.entries(userMenu).filter(
     ([, configArray]) => !!configArray,
   )) {
     configArray
-      .map((config) => {
-        // clean version if present
-        config.root = createVersionFreeRootPath(config.root);
-        return config;
-      })
+      .map((config) => ({ ...config, root: createVersionFreeRootPath(config.root) }))
       .filter((config) => FOUND_AI_META.has(config.root))
       .map((config) =>
         AiSetting.fromMetaAndSettings(FOUND_AI_META.get(config.root), config),
@@ -1439,6 +1467,33 @@ class CompactAiMenu {
     }
     this.renderCards();
     const diagnostics = document.querySelector(".compact-diagnostics");
+    const troopFields = document.querySelector(".compact-tunneler-counts");
+    troopFields.replaceChildren();
+    const troopSource = slot.getEffectiveSetting("startTroops");
+    for (const mode of ["normal", "crusader", "deathmatch"]) {
+      const label = document.createElement("label");
+      label.appendChild(document.createElement("span")).textContent = localize(`troops.${mode}`);
+      const input = label.appendChild(document.createElement("input"));
+      input.type = "number";
+      input.min = "0";
+      input.max = "2499";
+      input.step = "1";
+      input.placeholder = localize("troops.inherit");
+      input.value = troopSource?.tunnelerCounts?.[mode] ?? "";
+      input.disabled = !troopSource?.control.startTroops || slot.isComponentRequired("startTroops");
+      input.setAttribute("aria-label", `${localize("troops.tunnelers")}: ${localize(`troops.${mode}`)}`);
+      input.onchange = () => {
+        const value = input.value === "" ? undefined : Number(input.value);
+        if (input.validity.badInput || (value !== undefined && (!Number.isInteger(value) || value < 0 || value > 2499))) {
+          input.setCustomValidity(localize("troops.invalid"));
+          input.reportValidity();
+          return;
+        }
+        input.setCustomValidity("");
+        slot.customizeTunnelerCount(mode, value);
+      };
+      troopFields.appendChild(label);
+    }
     diagnostics.hidden = AI_LOAD_WARNINGS.length === 0;
     diagnostics.querySelector("summary").textContent = localize(
       "menu.problems",

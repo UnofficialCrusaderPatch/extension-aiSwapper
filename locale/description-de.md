@@ -13,3 +13,7 @@ Ein Klick auf eine Komponente wechselt zwischen aktiviert (normales Schwert), ü
 ### Rückmeldungen
 
 Probleme und Vorschläge zu diesem Modul können als GitHub-Issue gemeldet werden.
+
+### Tunnelgräber als Starttruppen
+
+Oben eine aktive Starttruppenquelle wählen. Leer übernimmt das KI-Paket; 0 deaktiviert zusätzliche Tunnelgräber. Die Anzahl folgt dem Startvorteil. Eine ganze Zahl von 0 bis 2499 eingeben. Verbindliche Plugin-Einstellungen bleiben gesperrt. Speichern übernimmt deine Auswahl; Zurücksetzen stellt die Paketwerte wieder her. Bestehende Pakete ohne Tunnelgräberanzahl erhalten keine zusätzlichen Einheiten.

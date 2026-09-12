@@ -13,3 +13,7 @@ Un clic sur un composant fait défiler les états activé (épée normale), hér
 ### Commentaires
 
 Les problèmes et suggestions concernant ce module peuvent être signalés dans une issue GitHub.
+
+### Tunneliers au départ
+
+Sélectionnez une source de troupes initiales active ci-dessus. Vide reprend le pack IA ; 0 désactive les tunneliers supplémentaires. Le nombre suit l’avantage initial. Saisissez un nombre entier de 0 à 2499. Les paramètres imposés par un plugin restent verrouillés. Enregistrer applique vos choix ; Réinitialiser restaure les valeurs du pack. Les packs existants sans nombre de tunneliers ne reçoivent aucune unité supplémentaire.

@@ -29,6 +29,10 @@ const english = readLocale("en");
       `Incomplete ${language}`,
     );
     for (const [key, value] of Object.entries(catalog)) {
+      if (key.startsWith("troops.")) {
+        assert.ok(!value.includes("?") && !value.includes("\uFFFD"),
+          `Damaged starting-troop translation: ${language} ${key}`);
+      }
       assert.ok(
         value.trim() && value !== key && !value.includes("{{"),
         `${language}: ${key}`,
@@ -150,6 +154,25 @@ const english = readLocale("en");
       assert.equal(pluginDisplayName({name:'Story pack'}), 'Story pack');
       assert.equal(pluginDisplayName({'display-name':'Story pack', name:'internal'}), 'Story pack');
       AiSetting.fromMetaAndSettings = originalFromSettings;
+
+      const troopSlot = new AiSlot('wolf');
+      const troopSetting = {name:'Wolf', root:'wolf', control:{startTroops:true}, tunnelerCounts:{normal:3}};
+      troopSlot.pushUserSetting(troopSetting);
+      troopSlot.customizeTunnelerCount('deathmatch', 7);
+      const troopConfig = {};
+      troopSlot.appendAiControlSettingsForSlot(troopConfig);
+      assert.equal(troopConfig['ai.wolf.startTroops'].tunnelerCounts.normal, 3);
+      assert.equal(troopConfig['ai.wolf.startTroops'].tunnelerCounts.deathmatch, 7);
+      troopSlot.customizeTunnelerCount('normal', undefined);
+      assert.equal(troopSetting.tunnelerCounts.normal, undefined);
+      assert.throws(() => troopSlot.customizeTunnelerCount('normal', -1));
+      assert.throws(() => troopSlot.customizeTunnelerCount('normal', 1.5));
+      assert.throws(() => troopSlot.customizeTunnelerCount('unknown', 3));
+      troopSlot.requireComponent('startTroops');
+      troopSlot.customizeTunnelerCount('deathmatch', 99);
+      assert.equal(troopSetting.tunnelerCounts.deathmatch, 7);
+      troopSlot.appendAiControlSettingsForSlot(troopConfig);
+      assert.equal(troopConfig['ai.wolf.startTroops'], undefined);
 
       // Exercise the visible-card filter, including active and available rows.
       const metadata = [

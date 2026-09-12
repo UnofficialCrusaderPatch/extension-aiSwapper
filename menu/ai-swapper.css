@@ -582,6 +582,11 @@ button.qualifier-control { width: 16px; height: 18px; padding: 0; border: 0; bor
 }
 .qualifier-control.qualifier-required { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB1klEQVR4AbSSwUsbQRTGv+xmq62hFJqjNNBLT4XSIv0PCr31UOitp556bU2hhyh68eDRQ3IOGjUQI4gmnoxCNGI2KIKRjbqKElfjqokx2d1sxtlFWcJEPIjDvHnz4M3vfY95HB65nhaQy+VIIpEggUCA3Cf0XgWhUIiEw2EEg0HIsoxYLNYW0hYQjUZJoVBANptFPB53KYqCdDoNv9/PQNoCRFFEPp9HKpVyWdKTyaTL4/FAkiQrbLG2gJaM28Dn80HX9dvIcQxgtPcL+d9TxvjwJ2wu/SXS1G+SD/4kb4oz+PWBw7/vPS1tMACecBiOrmGobw6RkUWEJ0WMLmxjXjzAqqRAubh2ytMbA3jX/Qqa0cS11sBO8RIDkRUMjmfQ/boLdb0B3TDpM2czgGduAaVyzbZm01HLcxw0CtAeAmwdqnjRIcD78jneej3o//HZLvfe57V9V6dg+7uDUXCkVqEZDVzVDRQrdfRPZOzcUqUGN8/DMJt2fHcwgEpNh+Dm0aCJJm3hz7ePiPR+xfruKaoUSojTlgVhAKZJ0CHw6KRGQHB8XsN0Zhcb8hlVpaNcbZ0FBtA3tuzaOlDtHzihj4/UKxyWqpBPytjcVzGb3bOn06pu2Q0AAAD//3qJmqEAAAAGSURBVAMA/ErSu+hiB/4AAAAASUVORK5CYII="); }
 .qualifier-control.qualifier-suggested { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB/klEQVR4AYySzWsTQRjGn53NptUGEcyxEPDiyYOCePAueBAEBW/+AV61yUFIi4Ix4LGH5Bxq1EAaLyYRBKMQjZgNSqGRjXUtLXXbdNsmTbIf2Ux3h35tt6VZeGf2ffed3zzPzhDsPrVajRYKBRqNRuluaaiJAZLJJE2lUkgkEpBlGdlsdmgIyWQytNFooFqtIpfLcYqioFwuIxwODwUhoiiiXq+jVCpxjuZiscgFAgFIkuSkpwazcLQrFArBMIyj5WNzEovFuG636/ro9/uhaZqrdlJCIpEIdRYcbnAsEXKsuMNt7J3E43Eun88z/05lZuImDV9RkZu+gbkvj6k0+5DWEw/ox+d36eyT2zRy75rr53q24SnBy8wPvJjMIz39Gam3ImY+/cYHcRHfJQXKptuuB3Bp/Dx0c4Cu3seflS08TX/Ds9cVjF8Yg2b0YZiWI3Q/PAC/T0Cz1WMxGByo5QmBbgP00wDzSyrOjggInjuDi8EApu5fZ7tdDgXZPDYqsHlv8ChYVjvQzT62NRMrbQ1Tbyqst9nuwcfzMK0By/cGD6DdMyD4ePTtRsu28OjOVaQnbuHnwho6NpTSA1sOxAOwLIoRgceoHRQU/zd6eFdZwC953VZloNVx31APYPLVV25+UWUnsGovXla3sdTsQF5tYe6fivfVv/t3xlGwAwAA//9ztg5TAAAABklEQVQDAPTr5btla7hyAAAAAElFTkSuQmCC"); }
+.compact-tunnelers { margin: 4px 0; padding: 4px 8px; border: 1px solid #927652; }
+.compact-tunneler-counts { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.compact-tunneler-counts label { display: flex; align-items: center; gap: 8px; }
+.compact-tunneler-counts input { width: 90px; }
+.compact-tunnelers small { display: block; margin-top: 3px; }
 
 @font-face {
   font-family: "River Avenue";

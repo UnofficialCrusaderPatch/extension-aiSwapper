@@ -184,6 +184,33 @@ class CompactAiMenu {
     }
     this.renderCards();
     const diagnostics = document.querySelector(".compact-diagnostics");
+    const troopFields = document.querySelector(".compact-tunneler-counts");
+    troopFields.replaceChildren();
+    const troopSource = slot.getEffectiveSetting("startTroops");
+    for (const mode of ["normal", "crusader", "deathmatch"]) {
+      const label = document.createElement("label");
+      label.appendChild(document.createElement("span")).textContent = localize(`troops.${mode}`);
+      const input = label.appendChild(document.createElement("input"));
+      input.type = "number";
+      input.min = "0";
+      input.max = "2499";
+      input.step = "1";
+      input.placeholder = localize("troops.inherit");
+      input.value = troopSource?.tunnelerCounts?.[mode] ?? "";
+      input.disabled = !troopSource?.control.startTroops || slot.isComponentRequired("startTroops");
+      input.setAttribute("aria-label", `${localize("troops.tunnelers")}: ${localize(`troops.${mode}`)}`);
+      input.onchange = () => {
+        const value = input.value === "" ? undefined : Number(input.value);
+        if (input.validity.badInput || (value !== undefined && (!Number.isInteger(value) || value < 0 || value > 2499))) {
+          input.setCustomValidity(localize("troops.invalid"));
+          input.reportValidity();
+          return;
+        }
+        input.setCustomValidity("");
+        slot.customizeTunnelerCount(mode, value);
+      };
+      troopFields.appendChild(label);
+    }
     diagnostics.hidden = AI_LOAD_WARNINGS.length === 0;
     diagnostics.querySelector("summary").textContent = localize(
       "menu.problems",
