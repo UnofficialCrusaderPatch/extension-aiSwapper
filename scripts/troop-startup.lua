@@ -46,13 +46,27 @@ local function install(getCounts)
   end
   local spawnUnit = core.exposeCode(spawnAddress, 7, 1)
 
-  local roleSite, roleAddress = callTarget(
-    "83 6C 24 18 01 75 96 5F 5E 5D 5B C2 1C 00", "assignRole")
-  expectBytes(roleSite - 5, {0xB9})
-  expectBytes(roleAddress, {0x56, 0x57, 0x8B, 0x7C, 0x24, 0x0C,
-    0x8B, 0xC7, 0x69, 0xC0, 0x90, 0x04, 0, 0})
-  local ai = core.readInteger(roleSite - 4)
-  local assignRole = core.exposeCode(roleAddress, 3, 1)
+  -- The same bulk-spawn caller supplies the AI owner after its native role
+  -- selection. Reuse its owner, not its attack/reserve role selection.
+  expectBytes(spawnSite + 0x46, {0x6A, 0x14, 0xEB, 0x02, 0x6A, 0x11, 0x50, 0xB9})
+  expectBytes(spawnSite + 0x52, {0xE8})
+  expectBytes(spawnSite + 0x57, {0x83, 0x6C, 0x24, 0x18, 0x01, 0x75, 0x96})
+  local ai = core.readInteger(spawnSite + 0x4E)
+
+  -- Resolve the existing initial-defense call after the AIV behaviour gate.
+  -- Its mapper/group hooks remain in charge, including the native keep group
+  -- for types without an AIV row. Do not preassign the tunneling attack role.
+  local defenseSite, defenseAddress = callTarget(
+    "83 C7 01 81 C6 90 04 00 00 3B 3D ? ? ? ? 0F 8C ? ? ? ? " ..
+    "5E 5F 5D 5B C2 04 00", "assignStartingDefense")
+  expectBytes(defenseSite - 3, {0x57, 0x8B, 0xCB})
+  expectBytes(defenseAddress, {0x53, 0x55, 0x8B, 0x6C, 0x24, 0x0C,
+    0x8B, 0xDD, 0x69, 0xDB, 0x90, 0x04, 0, 0, 0x56, 0x0F, 0xBF, 0xB3})
+  -- The callee's unit-owner operand must refer to the acquired unit pool.
+  if core.readInteger(defenseAddress + 18) ~= units + 0x6AA then
+    error("aiSwapper.startTroops: native defense unit context changed.")
+  end
+  local assignStartingDefense = core.exposeCode(defenseAddress, 2, 1)
 
   local setup = address("89 44 24 10 BE ? ? ? ? C7 44 24 14 ? ? ? ? " ..
     "8B 44 24 10 83 3C 85 ? ? ? ? FF BB 64 00 00 00", "players")
@@ -95,7 +109,7 @@ local function install(getCounts)
             for _ = 1, math.min(count, lastUnit) do
               local unit = spawnUnit(units, player, player, x * 8, y * 8, 8, 5)
               if unit == 0 then break end -- native pool full: no retry/census
-              assignRole(ai, unit, 15)
+              assignStartingDefense(ai, unit)
             end
           end
         end

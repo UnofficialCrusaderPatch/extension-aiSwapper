@@ -37,6 +37,13 @@ The capability is available without an extra enable switch. Unmodified packs
 receive no free tunnelers. New matches and restarts acquire their configured
 units once; loading a save retains the saved units and does not add a batch.
 
+Starting tunnelers use the ordinary native defense assignment and stay with the
+keep-defense group instead of being forced into the tunneling attack group.
+The current AI: AIV Troop Behaviour module has no tunneler position row or
+tunneler-specific Hold/Patrol controls; no row is invented for them. Existing
+defense mapper/group hooks remain active. Start a new match or restart to use
+this correction: loading an older preview save preserves its existing roles.
+
 This change does not change engineer/tunneler recruitment quotas or AIC Tactics
 reserve, moat, raid or attack policies. Those policies retain their existing
 owner. Multiplayer testing is player-owned; the worker acceptance scope is

@@ -122,15 +122,15 @@ for name in ('Stronghold Crusader.exe', 'Stronghold_Crusader_Extreme.exe'):
             raise AssertionError(('accepted invalid count', invalid))
         assert len(f.writes) == before and not f.hooks
     f.set({'startTroops': {'normal': {'Tunneler': 3, 'Engineer': 3}}})
-    assert len(f.hooks) == 1 and [x[1:] for x in f.exposed] == [(7, 1), (3, 1)]
+    assert len(f.hooks) == 1 and [x[1:] for x in f.exposed] == [(7, 1), (2, 1)]
     f.setup()
     assert f.hooks[0](123) == 456
     assert f.calls[0] == ('original', 123)
     spawns = [x[1] for x in f.calls if x[0] == 7]
-    roles = [x[1] for x in f.calls if x[0] == 3]
+    roles = [x[1] for x in f.calls if x[0] == 2]
     assert [x[1] for x in spawns] == [2]*3 + [7]*3
     assert all(x[1] == x[2] and x[3:]==((100+x[1])*8, (120+x[1])*8, 8, 5) for x in spawns)
-    assert [x[1:] for x in roles] == [(unit, 15) for unit in range(101,107)]
+    assert [x[1:] for x in roles] == [(unit,) for unit in range(101,107)]
     # A partial mode update must preserve previously configured normal counts.
     f.set({'startTroops': {'deathmatch': {'Tunneler': 1}}})
     assert len(f.hooks) == 1
@@ -172,6 +172,18 @@ for name in ('Stronghold Crusader.exe', 'Stronghold_Crusader_Extreme.exe'):
     recorder.set({'startTroops': {'normal': {'Tunneler': 3}}})
     assert len(recorder.hooks) == 1
 
+    # Store AIV Troop Behaviour owns the initial decision gate and row mapper.
+    # Neither is part of the defense-call discovery context.
+    aiv = Fixture(name)
+    for signature, size in (
+        ('0F B7 06 66 3D 37 00 74 76 66 3D 1E 00 74 70', 7),
+        ('8B 44 24 04 69 C0 90 04 00 00 0F B7 88 ? ? ? ? 66 83 F9 01', 10),
+    ):
+        start = aiv.scan(signature) - aiv.base
+        aiv.memory[start:start+size] = bytes.fromhex('E9 00 00 00 00') + bytes([0x90]) * (size - 5)
+    aiv.set({'startTroops': {'normal': {'Tunneler': 3}}})
+    assert len(aiv.hooks) == 1
+
     launch_signature = 'E8 ? ? ? ? 83 C4 04 53 6A 0E B9 ? ? ? ? E8 ? ? ? ? 5F 5E B9 ? ? ? ? 5B E9 ? ? ? ?'
     for failure in ('missing', 'ambiguous', 'occupied'):
         broken = Fixture(name)
@@ -192,3 +204,27 @@ for name in ('Stronghold Crusader.exe', 'Stronghold_Crusader_Extreme.exe'):
             raise AssertionError(('unsafe binding accepted', failure))
         assert not broken.hooks and not broken.writes
     print(name + ': missing, ambiguous and occupied binding rejection passed')
+
+    defense_signature = ('E8 ? ? ? ? 83 C7 01 81 C6 90 04 00 00 3B 3D ? ? ? ? '
+                         '0F 8C ? ? ? ? 5E 5F 5D 5B C2 04 00')
+    for failure in ('missing', 'ambiguous', 'occupied', 'wrong-pool'):
+        broken = Fixture(name)
+        site = broken.scan(defense_signature)
+        target = site + 5 + broken.read(site + 1)
+        if failure == 'missing':
+            broken.memory[site-broken.base] = 0x90
+        elif failure == 'ambiguous':
+            size = len(defense_signature.split())
+            broken.memory[-256:-256+size] = broken.memory[site-broken.base:site-broken.base+size]
+        elif failure == 'occupied':
+            broken.memory[target-broken.base] = 0xE9
+        else:
+            struct.pack_into('<I', broken.memory, target-broken.base+18, 0)
+        try:
+            broken.set({'startTroops': {'normal': {'Tunneler': 3}}})
+        except Exception:
+            pass
+        else:
+            raise AssertionError(('unsafe defense binding accepted', failure))
+        assert not broken.hooks and not broken.writes
+    print(name + ': AIV hook independence and defense binding rejection passed')

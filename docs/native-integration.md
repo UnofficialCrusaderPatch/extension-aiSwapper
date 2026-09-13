@@ -49,7 +49,10 @@ that owner behavior. Keep the startup cost explicit in the release evidence.
 ## Ownership and acceptance
 
 Native unit acquisition retains placement, capacity and RNG handling. Successful
-units enter the original role15 registration service exactly once. No AIC
+units enter the original initial-defense service exactly once. Its native mapper
+and group allocator retain ownership; tunnelers have no AIV row and therefore
+join the ordinary melee keep-defense group. The earlier preview's forced role15
+was incorrect and has been removed. No AIC
 reassignment/recruitment/group hook is changed. Coordination is tracked in
 AIC Tactics PR17; recruitment accounting remains a separate investigation.
 
@@ -86,14 +89,35 @@ there is no extension-private executable whitelist or scanner.
 | GUI configuration | AI Swapper `AiSetting`, `AiSlot`, `receiveCurrentConfig`, `createResultConfig`; GUI1.0.17 `createGetCurrentConfigFunction` | Resource selections and optional menu layout use the existing host exchange. Import tests exercise actual production model code, required qualifiers and immutable input. |
 | Match initialization | Original new-match initializer through RPS `core.hookCode` | Decoded relative call in the restart caller, independently verified to reach the same initializer as new-game/trail callers; cdecl one argument, six complete displaced prologue bytes; original called once first. Framework `afterInit` is configuration time, not match creation. Recorder retains its separate post-launch observer. |
 | Unit acquisition | Original `spawnUnit` through RPS `core.exposeCode` | Decoded call from the native bulk start service, seven bridge arguments (this plus six stack arguments), verified singleton operand and capacity. Native service retains pool, placement and RNG handling. |
-| Initial role registration | Original `addUnitToItsTribe` through RPS `core.exposeCode` | Decoded call and AI singleton from original spawn/group caller, three bridge arguments (this plus two stack arguments); role15 for each newly acquired nonzero ID. No recruitment/group hook. |
+| Initial defense assignment | Original `assignUnitToATribe` (research SHC 0x4D2660) through RPS `core.exposeCode` | Decoded call after the existing initial-behaviour gate; two bridge arguments (this plus unit ID). AI singleton decoded from the already-resolved bulk spawn caller. Callee owner operand checked against the acquired pool. Native mapper, no-slot fallback, role and reciprocal group membership remain original. No recruitment/group hook. |
 | Player and character mapping | Original start-wave copy consumer | Matched loop instructions supply player1 character root and human-slot table; existing player stride and character enum conversion follow those instructions. |
 | Mode and advantage | Original start-wave scaling consumer | Matched instructions supply mode, advantage index and native percentage table. Counts use the original floor convention. |
 | Admission and location | Original start-wave acquisition caller | Matched instructions supply player1 coordinate root and AI-slot table; original nonzero-location guard and coordinate units retained. |
 
-The original bulk spawn helper assigns roles17/20 and does not accept the
-required role15 registration policy. Its underlying acquisition and registration
-services provide the needed capability directly. OpenSHC declarations are
+The original bulk spawn helper assigns roles17/20. Its underlying acquisition
+service and the ordinary initial-defense service supply the required starting
+behaviour without forcing an attack role. OpenSHC declarations are
 research evidence, not a shipped runtime service. AIC Tactics retains reserve,
 moat, recruitment and reassignment ownership; the coordination requests are in
 its PR17. No active owner branch is modified.
+
+## Starting-defense correction, 13 September
+
+Inspected store 3.0.7's AIC Loader 1.1.2 (`b4942485`) and AI: AIV Troop
+Behaviour 0.2.3 (`b20dad6`), including additional-field dispatch, policy, native
+hooks and tests. The latter supports 15 types; tunnelers have neither a native
+AIV row nor a supported moat-digging role. Its current common Defend/Hold policy
+returns no override for tunnelers. Do not invent a position row or add redundant
+Hold/Patrol controls for a unit with no AIV positions. Calling the original
+defense service preserves its mapper/group hooks and the ordinary keep fallback.
+This does not add new tunneler-specific AIC fields or change recruited tunnelers.
+
+`tests/start-defense.test.py` executes the production-resolved service, original
+mapper/allocation/membership callees and subsequent tunneler reassignment, with
+no native callee stubs: 192 cases per executable across the local, official
+EFIGS and Polish SHC/Extreme pairs (1,152 cases). It verifies all 16 personalities,
+two player slots, low/final unit IDs, tunnelers and archer/engineer controls,
+keep-group ID/UID/membership and preserved identity/health. Discovery tests also
+exercise occupied AIV hooks and reject absent/ambiguous/occupied defense sites
+and inconsistent unit-pool operands. These are component results; old role15
+gameplay results above do not validate this corrected behaviour.
