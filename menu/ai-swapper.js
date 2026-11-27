@@ -94,10 +94,10 @@ const PATH_ROOT_VERSION_PART_REGEX = /(?<=ucp\/plugins\/.+)-[\d\.]+(?=\/.*)/;
 /** DYNAMIC GLOBALS **/
 
 const LOCALIZATION_FALLBACK = {
-  "ai_swapper_descr": "Modify the AI slots of the game.",
+  "ai_swapper_descr": "Choose an AI for each slot and give each component to the highest-priority source.",
   "menu.reset": "Reset slot",
   "menu.inuse": "Active",
-  "menu.help": "Click a card to add an AI. Higher entries have priority.",
+  "menu.help": "Click a card to add an AI. Higher entries have priority. Each component cycles through active (sword), inherit (empty box) and original game (red sword).",
   "menu.search": "Find an AI, pack or author",
   "menu.language": "AI language",
   "menu.retry": "Retry portraits",
@@ -117,9 +117,9 @@ const LOCALIZATION_FALLBACK = {
   "menu.nomatch": "No matching AIs.",
   "menu.noais": "No AIs loaded from the active plugins.",
   "menu.add": "Add {name}",
-  "state.enabled": "Enabled",
+  "state.enabled": "Active",
   "state.inherit": "Inherit",
-  "state.deactivated": "Deactivated",
+  "state.deactivated": "Use original game",
   "change.language.default": "Use menu language",
   "change.language.default.ai": "Use AI's default language",
   "language.default.default": "Use each AI's default language",
@@ -210,7 +210,12 @@ const LOCALIZATION_FALLBACK = {
   "qualifier.single": "This setting",
   "qualifier.group": "Configured changes in this group",
   "qualifier.all": "All slots",
-  "qualifier.slot": "This slot"
+  "qualifier.slot": "This slot",
+  "tags.ai": "AI",
+  "tags.aic": "AI behavior",
+  "tags.aiv": "AI castles",
+  "tags.tools": "Tools",
+  "ai": "AI"
 };
 const GENERAL_LOCALIZATION = { ...LOCALIZATION_FALLBACK };
 let MENU_LOCALE = "en";

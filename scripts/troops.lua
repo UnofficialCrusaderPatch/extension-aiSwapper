@@ -14,7 +14,7 @@ local START_TROOPS_INDEX = {
   Maceman       = 4,
   Swordsman     = 5,
   Knight        = 6,
-  Unknown       = 7,     -- missing 7? -> nothing spawns? -> keep it supported, maybe someone wants to test something
+  Unknown       = 7,     -- preserved compatibility field; native dispatch skips this slot
   Engineer      = 8,
   Monk          = 9,
   ArabArcher    = 10,
@@ -47,6 +47,15 @@ local GAME_MODE_INDEX = {
 --[[ Variables ]]--
 
 local vanillaStartTroops = {}
+local tunnelerStartTroops = {}
+local function getTunnelerCounts()
+  for _, modes in pairs(tunnelerStartTroops) do
+    for _, count in pairs(modes) do
+      if count > 0 then return tunnelerStartTroops, true end
+    end
+  end
+  return tunnelerStartTroops, false
+end
 
 
 --[[ Addresses and Hooks ]]--
@@ -87,6 +96,7 @@ local function setStartTroopsForMode(aiIndex, modeIndex, valueTable)
 end
 
 local function resetStartTroops(indexToReset)
+  tunnelerStartTroops[indexToReset] = nil
   setStartTroopsForMode(indexToReset, GAME_MODE_INDEX.normal, nil)
   setStartTroopsForMode(indexToReset, GAME_MODE_INDEX.crusader, nil)
   setStartTroopsForMode(indexToReset, GAME_MODE_INDEX.deathmatch, nil)
@@ -118,7 +128,9 @@ local function resolveValueTable(source)
 
   for troopName, troopValue in pairs(source) do
     local troopIndex = START_TROOPS_INDEX[troopName]
-    if troopIndex == nil then
+    if troopName == "Tunneler" then
+      -- Extra counts do not occupy or extend the game's packed 20-slot array.
+    elseif troopIndex == nil then
       log(WARNING, string.format("Unable to resolve start troop name: '%s'. Ignored.", troopName))
     else
       valueTable[troopIndex] = troopValue
@@ -134,6 +146,7 @@ local function setStartTroops(indexToReplace, pathroot, aiName, loadedCharacterJ
     local loadedJson, err = util.loadDataFromJSON(util.getAiDataPath(pathroot, DATA_PATH_CHARACTER))
     if not loadedJson then
       log(WARNING, string.format("Could not load character file of AI '%s': %s", aiName, err))
+      util.reportComponentFailure(pathroot, aiName, "starting troops")
       return
     end
     loadedCharacterJson = loadedJson
@@ -141,8 +154,23 @@ local function setStartTroops(indexToReplace, pathroot, aiName, loadedCharacterJ
 
   if not loadedCharacterJson.startTroops then
     log(WARNING, string.format("Could not load start troops data of AI '%s': No troop data found.", aiName))
+    util.reportComponentFailure(pathroot, aiName, "starting troops")
     return
   end
+
+  -- Validate the whole character before changing any original or extra counts.
+  local positive = false
+  for modeName, modeTable in pairs(loadedCharacterJson.startTroops) do
+    if GAME_MODE_INDEX[modeName] ~= nil then
+      local count = modeTable.Tunneler
+      if count == nil then count = 0 end
+      if type(count) ~= "number" or count ~= math.floor(count) or count < 0 or count > 2499 then
+        error("aiSwapper.startTroops: Tunneler must be an integer from 0 to 2499.")
+      end
+      positive = positive or count > 0
+    end
+  end
+  if positive then require("scripts.troop-startup").install(getTunnelerCounts) end
 
   for modeName, modeTable in pairs(loadedCharacterJson.startTroops) do
     local modeIndex = GAME_MODE_INDEX[modeName]
@@ -150,6 +178,8 @@ local function setStartTroops(indexToReplace, pathroot, aiName, loadedCharacterJ
       log(WARNING, string.format("Unable to resolve start troop game mode: '%s'. Ignored.", modeName))
     else
       setStartTroopsForMode(indexToReplace, modeIndex, resolveValueTable(modeTable))
+      tunnelerStartTroops[indexToReplace] = tunnelerStartTroops[indexToReplace] or {}
+      tunnelerStartTroops[indexToReplace][modeIndex] = modeTable.Tunneler or 0
     end
   end
 

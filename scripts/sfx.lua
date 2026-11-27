@@ -41,20 +41,30 @@ local function setAiSfx(aiIndexToReplace, pathroot, aiName, aiLang)
 
   if mappingData == nil then
     log(WARNING, string.format("Unable to read sfx mappings file of AI '%s'. %s.", aiName, msg))
+    util.reportComponentFailure(pathroot, aiName, "voices")
     return
   end
 
   local sfxRootPath = string.gsub(mappingPath, "/" .. DATA_PATH_MAPPING_FILE, "")
   local transformedIndexMappingData = util.createTableWithTransformedKeys(mappingData, string.upper)
+  local missing = false
   for typeName, sfxPath in pairs(transformedIndexMappingData) do
     local completeSfxPath = string.format("%s/%s", sfxRootPath, sfxPath)
     if util.doesFileExist(completeSfxPath) then
       transformedIndexMappingData[typeName] = completeSfxPath
     else
       log(WARNING, string.format("Problems with sfx file of AI '%s'. '%s' does not exist.", aiName, completeSfxPath))
+      if SKRIMISH_SFX_ID[typeName] or typeName == MESSAGE_FROM_NAME then missing = true end
       transformedIndexMappingData[typeName] = nil
     end
   end
+  local function hasReplacement()
+    for typeName in pairs(transformedIndexMappingData) do
+      if SKRIMISH_SFX_ID[typeName] or typeName == MESSAGE_FROM_NAME then return true end
+    end
+    return false
+  end
+  if missing and not hasReplacement() then util.reportComponentFailure(pathroot, aiName, "voices") end
   performSfxSet(aiIndexToReplace + 1, transformedIndexMappingData) -- index + 1, because cpp module uses proper start value (Rat = 1)
 
   -- this ignores if it is just a modified Rat, but I think this is ok

@@ -80,6 +80,7 @@ local function setAiTexts(aiIndexToReplace, pathroot, aiName, aiLang)
 
   if lineData == nil then
     log(WARNING, string.format("Unable to read lines file of AI '%s'. %s.", aiName, msg))
+    util.reportComponentFailure(pathroot, aiName, "text")
     return
   end
 

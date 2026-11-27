@@ -1,6 +1,6 @@
 name: aiSwapper
 display-name: AI Swapper
-version: 1.4.0
+version: 1.5.0
 author: TheRedDaemon, gynt
 meta:
   version: 1.0.0
@@ -11,3 +11,8 @@ dependencies:
   aicloader: ">= 0.1.0"
   aivloader: ">= 0.0.1"
   files: ">= 0.1.0"
+tags:
+- ai
+- aic
+- aiv
+- tools
