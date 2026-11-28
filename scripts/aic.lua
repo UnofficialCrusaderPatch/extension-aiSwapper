@@ -31,7 +31,11 @@ local function setAIC(indexToReplace, pathroot, aiName, loadedCharacterJson)
     return
   end
 
-  aicModule:overwriteAIC(indexToReplace + 1, loadedCharacterJson.aic) -- uses ai ids
+  -- false is the loader's explicit failure; nil is also returned by its successful field-by-field path
+  if aicModule:overwriteAIC(indexToReplace + 1, loadedCharacterJson.aic) == false then -- uses ai ids
+    util.reportComponentFailure(pathroot, aiName, "the personality")
+    return
+  end
   return loadedCharacterJson
 end
 

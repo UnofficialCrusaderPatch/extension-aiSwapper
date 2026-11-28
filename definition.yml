@@ -1,12 +1,12 @@
 name: aiSwapper
 display-name: AI Swapper
-version: 1.5.0
+version: 1.5.2
 author: TheRedDaemon, gynt
 meta:
   version: 1.0.0
 type: module
 dependencies:
-  gmResourceModifier: ">= 0.1.0"
+  gmResourceModifier: "^0.3.2"
   textResourceModifier: ">= 0.1.0"
   aicloader: ">= 0.1.0"
   aivloader: ">= 0.0.1"
