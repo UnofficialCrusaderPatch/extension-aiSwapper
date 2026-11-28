@@ -12,37 +12,21 @@ fit its bridge, and the six copied initializer bytes are complete instructions
 with no relative operand. Original initialization is called exactly once before
 extra acquisition. Framework `afterInit` is only the configuration phase.
 
-Discovery uses AI Swapper's existing `util.getAddress`, unbounded cached
-`core.AOBScan`, and the installed `utils.AOBExtract`. Relative captures start at
-offset zero because the installed extractor does not support a preceding
-capture offset correctly; upstream already fixes that issue. Native call
-contexts, target instructions, singleton operands and capacity are checked
-before installing the initializer hook. Discovery uses the restart caller of
-that initializer: the new-skirmish caller contains Recorder's post-launch
-observer and cannot be used as an unmodified signature when Recorder is active.
-A regression reproduces the old discovery failure with that observer patched
-and verifies the independent restart context. Reference addresses are test evidence,
-not runtime bindings.
+Discovery resolves each pattern once through the cached `core.AOBScan` or the
+installed `utils.AOBExtract`. Relative captures start at offset zero because the
+installed extractor does not support a preceding capture offset correctly;
+upstream already fixes that issue. Native call contexts, target instructions,
+singleton operands and capacity are checked before installing the initializer
+hook. Discovery uses the restart caller of that initializer: the new-skirmish
+caller contains Recorder's post-launch observer and cannot be used as an
+unmodified signature when Recorder is active. Reference addresses are research
+evidence, not runtime bindings.
 
-## Startup cost and resolver ownership
-
-Native positive-count testing measured 19.764 seconds between AIC loader and
-AI Swapper initialization on Extreme, versus 0.059 seconds in the older baseline.
-This is a startup measurement, not per-frame overhead or a controlled benchmark.
-Inspection traced six ambiguity scans to RPS's default upper bound `0x7fffffff`,
-which searches other process allocations after the game executable.
-
-Inspected `core.lua`, `data/cache.lua`, the SDK 3.0.7 `ucp3.h`, RPS 1.5.1/1.5.2
-exports, AI Swapper's helper exports/callers and AIC's `native-context.lua`.
-None exposes the executable's code-region bounds. AIC uses the same unbounded
-second scan. Recorder's private Win32 stdcall adapter is not a public API and
-does not supply these bounds. Copying it or adding a second scanner is unwarranted.
-
-No private Windows adapter, region walker or scanner is added. The measured
-cost is currently paid once, only when a positive count installs the capability;
-there are no scans or censuses on the match hot path. A bounded-scanner
-improvement belongs to the framework/RPS owner: its current `AOB.cpp` also does
-not strictly clip an individual VirtualQuery region to the supplied maximum.
+Each pattern matches once in the Crusader and Extreme 1.41 executables, checked
+offline; there is no runtime second scan. A missing match or changed context
+turns off starting tunnelers only, with one ERROR; the rest of the AI pack still
+applies. Discovery runs once, only when a positive count installs the
+capability; there are no scans or censuses on the match hot path.
 Simply supplying a guessed upper bound or copying a scanner would not correct
 that owner behavior. Keep the startup cost explicit in the release evidence.
 
@@ -77,9 +61,9 @@ until recorded as performed. Multiplayer tests are player-owned.
 ## Binding and reuse inventory
 
 All six discovery contexts reside in `scripts/troop-startup.lua` and are checked
-once, before the first positive configuration is committed. The existing
-`scripts/util.lua:getAddress` delegates to the framework cache and scanner;
-there is no extension-private executable whitelist or scanner.
+once, before the first positive configuration is committed, through the
+framework cache and scanner; there is no extension-private executable whitelist
+or scanner.
 
 | Responsibility | Existing owner and integration | Verified context |
 |---|---|---|
@@ -108,13 +92,3 @@ returns no override for tunnelers. Do not invent a position row or add redundant
 Hold/Patrol controls for a unit with no AIV positions. Calling the original
 defense service preserves its mapper/group hooks and the ordinary keep fallback.
 This does not add new tunneler-specific AIC fields or change recruited tunnelers.
-
-`tests/start-defense.test.py` executes the production-resolved service, original
-mapper/allocation/membership callees and subsequent tunneler reassignment, with
-no native callee stubs: 192 cases per executable across the local, official
-EFIGS and Polish SHC/Extreme pairs (1,152 cases). It verifies all 16 personalities,
-two player slots, low/final unit IDs, tunnelers and archer/engineer controls,
-keep-group ID/UID/membership and preserved identity/health. Discovery tests also
-exercise occupied AIV hooks and reject absent/ambiguous/occupied defense sites
-and inconsistent unit-pool operands. These are component results; old role15
-gameplay results above do not validate this corrected behaviour.
