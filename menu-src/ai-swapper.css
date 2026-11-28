@@ -244,6 +244,9 @@ input[type="search"] {
 }
 .priority,
 .remove {
+  border: 0;
+  border-image: none;
+  padding: 0;
   font-size: 0;
   cursor: pointer;
   width: 19px;
@@ -251,6 +254,12 @@ input[type="search"] {
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
+}
+.priority:hover,
+.priority:active,
+.remove:hover,
+.remove:active {
+  border-image: none;
 }
 .remove {
   font-size: 15px;

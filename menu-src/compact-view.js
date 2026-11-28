@@ -275,7 +275,6 @@ class CompactAiMenu {
           );
           control.title = label;
           control.setAttribute("aria-label", label);
-          control.setAttribute("role", "button");
         },
       );
       select.setAttribute("aria-label", localize("term.language"));

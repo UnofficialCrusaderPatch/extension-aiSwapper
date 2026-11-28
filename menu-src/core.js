@@ -417,11 +417,11 @@ class AiSetting {
 
     const prioDiv = controlDiv.appendChild(document.createElement("div"));
 
-    const prioUpDiv = prioDiv.appendChild(document.createElement("div"));
-    prioUpDiv.textContent = "\u2B99";
-    prioUpDiv.classList.add("priority", "up");
-    prioUpDiv.tabIndex = 0;
-    addEnterAndClickListener(prioUpDiv, () =>
+    const prioUp = prioDiv.appendChild(document.createElement("button"));
+    prioUp.textContent = "\u2B99";
+    prioUp.classList.add("priority", "up");
+    prioUp.type = "button";
+    addEnterAndClickListener(prioUp, () =>
       document.dispatchEvent(
         new CustomEvent(AI_CHANGE_UPDATE_EVENT, {
           detail: {
@@ -433,11 +433,11 @@ class AiSetting {
       ),
     );
 
-    const prioDownDiv = prioDiv.appendChild(document.createElement("div"));
-    prioDownDiv.textContent = "\u2B9B";
-    prioDownDiv.classList.add("priority", "down");
-    prioDownDiv.tabIndex = 0;
-    addEnterAndClickListener(prioDownDiv, () =>
+    const prioDown = prioDiv.appendChild(document.createElement("button"));
+    prioDown.textContent = "\u2B9B";
+    prioDown.classList.add("priority", "down");
+    prioDown.type = "button";
+    addEnterAndClickListener(prioDown, () =>
       document.dispatchEvent(
         new CustomEvent(AI_CHANGE_UPDATE_EVENT, {
           detail: {
@@ -449,11 +449,11 @@ class AiSetting {
       ),
     );
 
-    const removeDiv = controlDiv.appendChild(document.createElement("div"));
-    removeDiv.textContent = "\u2716";
-    removeDiv.classList.add("remove");
-    removeDiv.tabIndex = 0;
-    addEnterAndClickListener(removeDiv, () =>
+    const remove = controlDiv.appendChild(document.createElement("button"));
+    remove.textContent = "\u2716";
+    remove.classList.add("remove");
+    remove.type = "button";
+    addEnterAndClickListener(remove, () =>
       document.dispatchEvent(
         new CustomEvent(AI_CHANGE_UPDATE_EVENT, {
           detail: {
