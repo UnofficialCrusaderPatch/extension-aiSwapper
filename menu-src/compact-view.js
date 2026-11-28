@@ -86,10 +86,7 @@ class CompactAiMenu {
     });
     document.querySelector(".compact-retry").onclick = async () => {
       const failed = [...FOUND_AI_META.values()].filter(
-        (meta) =>
-          meta.switched.portrait &&
-          !meta.portraitOverlay &&
-          !meta.portraitAssetPath,
+        (meta) => meta.switched.portrait && !meta.portraitAssetPath,
       );
       const keep = AI_LOAD_WARNINGS.filter(
         (warning) =>
@@ -265,7 +262,7 @@ class CompactAiMenu {
         sourceCell.title = sourceCell.textContent;
       }
       row.querySelector('[data-role="image"]').querySelector("img").src =
-        setting.aiMeta.portraitFor(this.current);
+        setting.aiMeta.portraitAssetPath ?? AI_PORTRAIT_MISSING;
       const select = row
         .querySelector('[data-role="language"]')
         .querySelector("select");
@@ -296,8 +293,6 @@ class CompactAiMenu {
         meta.appendRowToParent(this.cards);
         const row = this.cards.lastElementChild;
         row.dataset.root = meta.root;
-        row.querySelector('[data-role="image"]').querySelector("img").src =
-          meta.portraitFor(this.current);
         row.querySelector('[data-role="pack"]').textContent =
           meta.packName || meta.nativeRoot;
         row.querySelector('[data-role="pack"]').title = meta.nativeRoot;

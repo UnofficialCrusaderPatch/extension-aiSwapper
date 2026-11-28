@@ -112,21 +112,14 @@ local function setAI(lordToReplace, aiName, control, pathroot, aiLang, startup)
     [enums.CONFIG_CONTROL_ENTRY.PORTRAIT] = true,
   }
 
+  setAiPart(portrait.loadAndSetPortrait, portrait.resetPortrait, control.portrait,
+    meta.switched.portrait, positionToReplace, pathroot, aiName)
   setAiPart(text.setAiTexts, text.resetAiTexts, control.lines, meta.switched.lines,
     positionToReplace, pathroot, aiName, aiLang)
 
   local loadedCharacterJson = nil
   loadedCharacterJson = setAiPart(aic.setAIC, aic.resetAIC, control.aic, meta.switched.aic,
     positionToReplace, pathroot, aiName, loadedCharacterJson)
-
-  -- a portrait overlay belongs to an AIC and is only shown together with the AIC this call applied
-  if control.aic ~= nil and control.portrait == nil then
-    portrait.releaseOverlay(positionToReplace)
-  end
-  local portraitPresent = meta.switched.portrait and (meta.portrait_overlay == nil or loadedCharacterJson ~= nil)
-  setAiPart(portrait.loadAndSetPortrait, portrait.resetPortrait, control.portrait,
-    portraitPresent, positionToReplace, pathroot, aiName, meta.portrait_overlay)
-
   loadedCharacterJson = setAiPart(lord.setLord, lord.resetLord, control.lord, meta.switched.lord,
     positionToReplace, pathroot, aiName, loadedCharacterJson)
   loadedCharacterJson = setAiPart(troops.setStartTroops, troops.resetStartTroops, control.startTroops,
@@ -237,7 +230,7 @@ local function transformConfigData(aiName, settings, collector)
     aiConfigArray[indexCount] = entry
     indexCount = indexCount + 1
   end
-  collector[index] = aiConfigArray
+  collector[aiName] = aiConfigArray
 end
 
 --[[ Main Func ]]--

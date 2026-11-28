@@ -379,8 +379,6 @@ class AiMeta {
   root;
 
   portraitAssetPath;
-  // The game's portrait with an image drawn over it; no portrait.png.
-  portraitOverlay;
 
   #dataRow;
   #dataRowImg;
@@ -455,7 +453,6 @@ class AiMeta {
       ? metaObj.supportedLang
       : [];
     this.switched = AiControl.fromControlObject(metaObj.switched ?? {}, false);
-    this.portraitOverlay = typeof metaObj.portrait_overlay?.image === "string";
     this.nativeRoot = nativeMetaPath.replace(
       /meta\.json$/i,
       DEFAULT_VALUE_MARKER,
@@ -465,16 +462,8 @@ class AiMeta {
     this.#createDataRow();
   }
 
-  // portrait.png, or for an overlay AI the game portrait of slotName.
-  portraitFor(slotName) {
-    if (this.portraitAssetPath) return this.portraitAssetPath;
-    return this.portraitOverlay
-      ? AI_PORTRAIT_DATA[slotName]
-      : AI_PORTRAIT_MISSING;
-  }
-
   async loadAssetPortrait() {
-    if (!this.switched.portrait || this.portraitOverlay) return;
+    if (!this.switched.portrait) return;
     const path = `${this.nativeRoot}portrait.png`;
     try {
       const url = await HOST_FUNCTIONS.getAssetUrl(path);
@@ -1010,7 +999,7 @@ class AiSlot {
     if (this.isComponentRequired("portrait")) {
       const setting = this.getEffectiveSetting("portrait");
       return setting?.control.portrait
-        ? setting.aiMeta.portraitFor(this.#slotName)
+        ? (setting.aiMeta.portraitAssetPath ?? AI_PORTRAIT_MISSING)
         : AI_PORTRAIT_DATA[this.#slotName];
     }
     for (const aiSetting of this.#aiSettings) {
@@ -1021,7 +1010,7 @@ class AiSlot {
       if (!controlValue) {
         return AI_PORTRAIT_DATA[this.#slotName];
       }
-      return aiSetting.aiMeta.portraitFor(this.#slotName);
+      return aiSetting.aiMeta.portraitAssetPath ?? AI_PORTRAIT_MISSING;
     }
     for (const aiSetting of this.#pluginSettings) {
       const controlValue = aiSetting.control.portrait;
@@ -1031,7 +1020,7 @@ class AiSlot {
       if (!controlValue) {
         return AI_PORTRAIT_DATA[this.#slotName];
       }
-      return aiSetting.aiMeta.portraitFor(this.#slotName);
+      return aiSetting.aiMeta.portraitAssetPath ?? AI_PORTRAIT_MISSING;
     }
     return AI_PORTRAIT_DATA[this.#slotName];
   }
@@ -1357,10 +1346,7 @@ class CompactAiMenu {
     });
     document.querySelector(".compact-retry").onclick = async () => {
       const failed = [...FOUND_AI_META.values()].filter(
-        (meta) =>
-          meta.switched.portrait &&
-          !meta.portraitOverlay &&
-          !meta.portraitAssetPath,
+        (meta) => meta.switched.portrait && !meta.portraitAssetPath,
       );
       const keep = AI_LOAD_WARNINGS.filter(
         (warning) =>
@@ -1536,7 +1522,7 @@ class CompactAiMenu {
         sourceCell.title = sourceCell.textContent;
       }
       row.querySelector('[data-role="image"]').querySelector("img").src =
-        setting.aiMeta.portraitFor(this.current);
+        setting.aiMeta.portraitAssetPath ?? AI_PORTRAIT_MISSING;
       const select = row
         .querySelector('[data-role="language"]')
         .querySelector("select");
@@ -1567,8 +1553,6 @@ class CompactAiMenu {
         meta.appendRowToParent(this.cards);
         const row = this.cards.lastElementChild;
         row.dataset.root = meta.root;
-        row.querySelector('[data-role="image"]').querySelector("img").src =
-          meta.portraitFor(this.current);
         row.querySelector('[data-role="pack"]').textContent =
           meta.packName || meta.nativeRoot;
         row.querySelector('[data-role="pack"]').title = meta.nativeRoot;
