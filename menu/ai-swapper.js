@@ -545,7 +545,7 @@ class AiSetting {
     prioUp.textContent = "\u2B99";
     prioUp.classList.add("priority", "up");
     prioUp.type = "button";
-    addEnterAndClickListener(prioUp, () =>
+    prioUp.addEventListener("click", () =>
       document.dispatchEvent(
         new CustomEvent(AI_CHANGE_UPDATE_EVENT, {
           detail: {
@@ -561,7 +561,7 @@ class AiSetting {
     prioDown.textContent = "\u2B9B";
     prioDown.classList.add("priority", "down");
     prioDown.type = "button";
-    addEnterAndClickListener(prioDown, () =>
+    prioDown.addEventListener("click", () =>
       document.dispatchEvent(
         new CustomEvent(AI_CHANGE_UPDATE_EVENT, {
           detail: {
@@ -577,7 +577,7 @@ class AiSetting {
     remove.textContent = "\u2716";
     remove.classList.add("remove");
     remove.type = "button";
-    addEnterAndClickListener(remove, () =>
+    remove.addEventListener("click", () =>
       document.dispatchEvent(
         new CustomEvent(AI_CHANGE_UPDATE_EVENT, {
           detail: {
