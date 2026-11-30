@@ -19,6 +19,7 @@ local function setAIC(indexToReplace, pathroot, aiName, loadedCharacterJson)
     local loadedJson, err = util.loadDataFromJSON(util.getAiDataPath(pathroot, DATA_PATH_CHARACTER))
     if not loadedJson then
       log(WARNING, string.format("Could not load character file of AI '%s': %s", aiName, err))
+      util.reportComponentFailure(pathroot, aiName, "the personality")
       return
     end
     loadedCharacterJson = loadedJson
@@ -26,6 +27,7 @@ local function setAIC(indexToReplace, pathroot, aiName, loadedCharacterJson)
 
   if not loadedCharacterJson.aic then
     log(WARNING, string.format("Could not load AIC data of AI '%s': No aic data found.", aiName))
+    util.reportComponentFailure(pathroot, aiName, "the personality")
     return
   end
 

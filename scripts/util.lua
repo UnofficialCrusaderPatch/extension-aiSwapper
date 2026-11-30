@@ -72,6 +72,19 @@ local function loadByteDataFromFile(path)
   return fileData
 end
 
+local failedComponents = {}
+
+local function reportComponentFailure(root, aiName, component)
+  local failures = failedComponents[root]
+  if not failures then
+    failures = {}
+    failedComponents[root] = failures
+  end
+  if failures[component] then return end
+  failures[component] = true
+  log(ERROR, string.format("Could not load %s for AI '%s'.", component, aiName))
+end
+
 local function loadDataFromJSON(path)
   local data, msg = loadByteDataFromFile(path)
   if not data then
@@ -100,7 +113,7 @@ end
 
 -- TODO: one day refactor address getter to use this utils function (or put it into the core)
 local function getAddress(aob, scriptIdentifier, errorMsg, modifierFunc)
-  local address = core.AOBScan(aob, 0x400000)
+  local address = core.AOBScan(aob)
   if address == nil then
     log(ERROR, string.format(errorMsg, scriptIdentifier))
     error(string.format("'%s' can not be initialized.", scriptIdentifier))
@@ -123,5 +136,6 @@ return {
   loadByteDataFromFile           = loadByteDataFromFile,
   loadDataFromJSON               = loadDataFromJSON,
   getPathForLocale               = getPathForLocale,
+  reportComponentFailure         = reportComponentFailure,
   getAddress                     = getAddress,
 }

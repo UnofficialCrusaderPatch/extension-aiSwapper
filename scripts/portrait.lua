@@ -61,6 +61,9 @@ local function loadAndSetPortrait(indexToReplace, pathroot, aiName)
     gmModule:SetGm(GM_DATA.GM_INDEX, GM_DATA.FIRST_SMALL_ICON_INDEX + indexToReplace, portraitResourceIds.small, 0)
   end
 
+  if portraitResourceIds.normal < 0 and portraitResourceIds.small < 0 then
+    util.reportComponentFailure(pathroot, aiName, "portraits")
+  end
   freePortraitResource(indexToReplace)
   resourceIds[indexToReplace] = portraitResourceIds
 end

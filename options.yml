@@ -1,7 +1,7 @@
 meta:
   version: 1.0.0
 options:
-- category: [AI Swapper]
+- category: ['{{ai}}']
   name: ai_swapper
   header: '{{ai_swapper}}'
   text: '{{ai_swapper_descr}}'

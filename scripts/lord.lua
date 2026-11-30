@@ -137,6 +137,7 @@ local function setLord(indexToReplace, pathroot, aiName, loadedCharacterJson)
     local loadedJson, err = util.loadDataFromJSON(util.getAiDataPath(pathroot, DATA_PATH_CHARACTER))
     if not loadedJson then
       log(WARNING, string.format("Could not load character file of AI '%s': %s", aiName, err))
+      util.reportComponentFailure(pathroot, aiName, "lord settings")
       return
     end
     loadedCharacterJson = loadedJson
@@ -144,6 +145,7 @@ local function setLord(indexToReplace, pathroot, aiName, loadedCharacterJson)
 
   if not loadedCharacterJson.lord then
     log(WARNING, string.format("Could not load lord data of AI '%s': No lord data found.", aiName))
+    util.reportComponentFailure(pathroot, aiName, "lord settings")
     return
   end
 
@@ -156,16 +158,16 @@ local function setLord(indexToReplace, pathroot, aiName, loadedCharacterJson)
 
   local lordDot = resolveDot(loadedCharacterJson.lord.DotColour, loadedCharacterJson.lord.DotCount)
   if not lordDot then
-    log(WARNING, string.format("Could not set dot of AI lord '%s': At least one wrong value: %s, %d", aiName,
+    log(WARNING, string.format("Could not set dot of AI lord '%s': At least one wrong value: %s, %s", aiName,
       loadedCharacterJson.lord.DotColour, loadedCharacterJson.lord.DotCount))
     lordDot = vanillaLordStrength[indexToReplace].dot
   end
 
   local lordStrength = resolveStrength(loadedCharacterJson.lord.StrengthMultiplier)
   if not lordStrength then
-    log(WARNING, string.format("Could not set strength of AI lord '%s': Wrong value: %f", aiName,
+    log(WARNING, string.format("Could not set strength of AI lord '%s': Wrong value: %s", aiName,
       loadedCharacterJson.lord.StrengthMultiplier))
-    lordDot = vanillaLordStrength[indexToReplace].strength
+    lordStrength = vanillaLordStrength[indexToReplace].strength
   end
 
   setLordType(indexToReplace, lordType)

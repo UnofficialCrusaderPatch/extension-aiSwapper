@@ -94,10 +94,10 @@ const PATH_ROOT_VERSION_PART_REGEX = /(?<=ucp\/plugins\/.+)-[\d\.]+(?=\/.*)/;
 /** DYNAMIC GLOBALS **/
 
 const LOCALIZATION_FALLBACK = {
-  "ai_swapper_descr": "Modify the AI slots of the game.",
+  "ai_swapper_descr": "Choose an AI for each slot and give each component to the best-ranked source.",
   "menu.reset": "Reset slot",
   "menu.inuse": "Active",
-  "menu.help": "Click a card to add an AI. Higher entries have priority.",
+  "menu.help": "Click a card to add an AI. Each component comes from the best-ranked entry (rank 1 first). Each component cycles through active (sword), inherit (empty box) and original game (red sword).",
   "menu.search": "Find an AI, pack or author",
   "menu.language": "AI language",
   "menu.retry": "Retry portraits",
@@ -112,21 +112,21 @@ const LOCALIZATION_FALLBACK = {
   "menu.selection": "Your selection",
   "menu.inherited": "Inherited default",
   "menu.problems": "Loading problems: {count}",
-  "menu.priority": "Priority {count}",
+  "menu.priority": "Rank {count}",
   "menu.count": "Available: {available} · Selected: {selected}",
   "menu.nomatch": "No matching AIs.",
   "menu.noais": "No AIs loaded from the active plugins.",
   "menu.add": "Add {name}",
-  "state.enabled": "Enabled",
+  "state.enabled": "Active",
   "state.inherit": "Inherit",
-  "state.deactivated": "Deactivated",
+  "state.deactivated": "Use original game",
   "change.language.default": "Use menu language",
   "change.language.default.ai": "Use AI's default language",
   "language.default.default": "Use each AI's default language",
   "change.button.locked": "Locked by plugin:",
   "change.controls.remove": "Remove",
-  "menu.up": "Higher priority",
-  "menu.down": "Lower priority",
+  "menu.up": "Promote",
+  "menu.down": "Demote",
   "term.image": "Image",
   "term.name": "Name",
   "term.version": "Version",
@@ -142,7 +142,7 @@ const LOCALIZATION_FALLBACK = {
   "term.aiv": "Castles",
   "term.lord": "Lord",
   "term.starttroops": "Starting troops",
-  "term.priority": "Priority",
+  "term.priority": "Rank",
   "term.plugin": "Plugin",
   "term.language": "Language",
   "menu.metadataerror": "Could not load AI metadata: {path}",
@@ -193,7 +193,7 @@ const LOCALIZATION_FALLBACK = {
   "change.aiv": "Castles",
   "change.lord": "Lord",
   "change.starttroops": "Starting troops",
-  "change.controls.priority": "Priority",
+  "change.controls.priority": "Rank",
   "select.filter.label": "Find an AI, pack or author",
   "language.default": "AI language",
   "change.button.select": "Add AI",
@@ -210,7 +210,12 @@ const LOCALIZATION_FALLBACK = {
   "qualifier.single": "This setting",
   "qualifier.group": "Configured changes in this group",
   "qualifier.all": "All slots",
-  "qualifier.slot": "This slot"
+  "qualifier.slot": "This slot",
+  "tags.ai": "AI",
+  "tags.aic": "AI behavior",
+  "tags.aiv": "AI castles",
+  "tags.tools": "Tools",
+  "ai": "AI"
 };
 const GENERAL_LOCALIZATION = { ...LOCALIZATION_FALLBACK };
 let MENU_LOCALE = "en";
@@ -536,11 +541,11 @@ class AiSetting {
 
     const prioDiv = controlDiv.appendChild(document.createElement("div"));
 
-    const prioUpDiv = prioDiv.appendChild(document.createElement("div"));
-    prioUpDiv.textContent = "\u2B99";
-    prioUpDiv.classList.add("priority", "up");
-    prioUpDiv.tabIndex = 0;
-    addEnterAndClickListener(prioUpDiv, () =>
+    const prioUp = prioDiv.appendChild(document.createElement("button"));
+    prioUp.textContent = "\u2B99";
+    prioUp.classList.add("priority", "up");
+    prioUp.type = "button";
+    prioUp.addEventListener("click", () =>
       document.dispatchEvent(
         new CustomEvent(AI_CHANGE_UPDATE_EVENT, {
           detail: {
@@ -552,11 +557,11 @@ class AiSetting {
       ),
     );
 
-    const prioDownDiv = prioDiv.appendChild(document.createElement("div"));
-    prioDownDiv.textContent = "\u2B9B";
-    prioDownDiv.classList.add("priority", "down");
-    prioDownDiv.tabIndex = 0;
-    addEnterAndClickListener(prioDownDiv, () =>
+    const prioDown = prioDiv.appendChild(document.createElement("button"));
+    prioDown.textContent = "\u2B9B";
+    prioDown.classList.add("priority", "down");
+    prioDown.type = "button";
+    prioDown.addEventListener("click", () =>
       document.dispatchEvent(
         new CustomEvent(AI_CHANGE_UPDATE_EVENT, {
           detail: {
@@ -568,11 +573,11 @@ class AiSetting {
       ),
     );
 
-    const removeDiv = controlDiv.appendChild(document.createElement("div"));
-    removeDiv.textContent = "\u2716";
-    removeDiv.classList.add("remove");
-    removeDiv.tabIndex = 0;
-    addEnterAndClickListener(removeDiv, () =>
+    const remove = controlDiv.appendChild(document.createElement("button"));
+    remove.textContent = "\u2716";
+    remove.classList.add("remove");
+    remove.type = "button";
+    remove.addEventListener("click", () =>
       document.dispatchEvent(
         new CustomEvent(AI_CHANGE_UPDATE_EVENT, {
           detail: {
@@ -1530,7 +1535,6 @@ class CompactAiMenu {
           );
           control.title = label;
           control.setAttribute("aria-label", label);
-          control.setAttribute("role", "button");
         },
       );
       select.setAttribute("aria-label", localize("term.language"));

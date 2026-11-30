@@ -22,6 +22,7 @@ local DATA_PATH_META = "meta.json"
 
 --[[ Variables ]]--
 
+local replacementFailures = {}
 local options = nil
 
 
@@ -67,10 +68,17 @@ local function setAiPart(setFunc, resetFunc, shouldModify, dataPresent, aiPositi
 end
 
 
-local function setAI(lordToReplace, aiName, control, pathroot, aiLang)
+local function reportReplacementFailure(lord, pack, reason)
+  local key = tostring(lord) .. ":" .. tostring(pack)
+  if replacementFailures[key] then return end
+  replacementFailures[key] = true
+  log(ERROR, string.format("AI replacement for %s is off. %s", pack or lord, reason))
+end
+
+local function setAI(lordToReplace, aiName, control, pathroot, aiLang, startup)
   local positionToReplace = getLordIndex(lordToReplace)
   if not util.containsValue(enums.LORD_ID, positionToReplace) then
-    log(WARNING, string.format("Unable to set AI '%s'. Invalid lord to replace given.", aiName))
+    reportReplacementFailure(lordToReplace, aiName, "The selected lord is unknown.")
     return
   end
 
@@ -78,6 +86,7 @@ local function setAI(lordToReplace, aiName, control, pathroot, aiLang)
 
   local meta, err = util.loadDataFromJSON(util.getAiDataPath(pathroot, DATA_PATH_META))
   if meta == nil then
+    reportReplacementFailure(lordToReplace, aiName, "Its pack information could not be read.")
     log(WARNING, string.format("Unable to set AI '%s'. Issues with meta file: %s", aiName, err))
     return
   end
@@ -85,7 +94,7 @@ local function setAI(lordToReplace, aiName, control, pathroot, aiLang)
   aiLang = determineOrVerifyLanguage(aiLang, meta)
 
   if meta.switched == nil then
-    log(WARNING, string.format("Unable to set AI '%s'. No switch settings in meta file found.", aiName))
+    reportReplacementFailure(lordToReplace, aiName, "Its pack has no replacement settings.")
     return
   end
 
@@ -121,7 +130,7 @@ local function setAI(lordToReplace, aiName, control, pathroot, aiLang)
   setAiPart(sfx.setAiSfx, sfx.resetAiSfx, control.speech, meta.switched.speech,
     positionToReplace, pathroot, aiName, aiLang)
   setAiPart(aiv.setAIV, aiv.resetAIV, control.aiv, meta.switched.aiv,
-    positionToReplace, pathroot, aiName)
+    positionToReplace, pathroot, aiName, startup)
 end
 
 
@@ -152,7 +161,7 @@ local function generateApplyOptionsControl(aiControl, alreadyPlaced)
   return result
 end
 
-local function applyAIOptions(indexToReplace)
+local function applyAIOptions(indexToReplace, startup)
   if not options.ai[indexToReplace] then
     return
   end
@@ -160,7 +169,7 @@ local function applyAIOptions(indexToReplace)
   local alreadyPlaced = extensions.utils.Set:new()
   for _, aiOption in ipairs(options.ai[indexToReplace]) do
     local aiControl = generateApplyOptionsControl(aiOption.control, alreadyPlaced)
-    setAI(indexToReplace, aiOption.name, aiControl, aiOption.root, aiOption.language)
+    setAI(indexToReplace, aiOption.name, aiControl, aiOption.root, aiOption.language, startup)
   end
 end
 
@@ -188,7 +197,7 @@ end
 local function transformConfigData(aiName, settings, collector)
   local index = enums.LORD_ID[string.upper(aiName)]
   if index == nil then
-    log(WARNING, string.format("Unable to apply AI options for '%s'. Unknown lord.", aiName))
+    reportReplacementFailure(aiName, aiName, "The selected lord is unknown.")
     return
   end
 
@@ -261,7 +270,7 @@ exports.enable = function(self, moduleConfig, globalConfig)
 
   hooks.registerHookCallback("afterInit", function()
     for index, _ in pairs(options.ai) do
-      applyAIOptions(index)
+      applyAIOptions(index, true)
     end
     log(INFO, "Applied AI Options.")
   end)

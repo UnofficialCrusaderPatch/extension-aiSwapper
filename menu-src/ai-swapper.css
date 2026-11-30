@@ -244,6 +244,9 @@ input[type="search"] {
 }
 .priority,
 .remove {
+  border: 0;
+  border-image: none;
+  padding: 0;
   font-size: 0;
   cursor: pointer;
   width: 19px;
@@ -252,14 +255,23 @@ input[type="search"] {
   background-size: contain;
   background-repeat: no-repeat;
 }
+.priority:hover,
+.priority:active,
+.remove:hover,
+.remove:active {
+  border-image: none;
+}
+.remove {
+  font-size: 15px;
+  line-height: 19px;
+  text-align: center;
+  color: #c3c6b7;
+}
 .priority.up {
   background-image: url("assets/ucp3/move_up.png");
 }
 .priority.down {
   background-image: url("assets/ucp3/move_down.png");
-}
-.remove {
-  background-image: url("assets/ucp3/remove.png");
 }
 .ai-setting-control[inert] {
   display: none;

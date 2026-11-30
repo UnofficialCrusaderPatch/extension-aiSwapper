@@ -27,10 +27,6 @@
     "source": "src/assets/ucp3/move_down.png",
     "sha256": "0c9af774e55a3a9779444f4573c894bf1ef1129aa5d3093a9e0a0e722917cd1e"
   },
-  "remove.png": {
-    "source": "src/assets/ucp3/remove.png",
-    "sha256": "7747c800d3a06772d0d2700b3e77ebb2557e7c560ca6db3016843f46d925ce09"
-  },
   "checkbox_red_active.png": {
     "source": "src/assets/ucp3/checkbox_red_active.png",
     "sha256": "494d619b30000af20c72ce7db00be13b6d8e144997d89b58d9159d19bc75614c"
